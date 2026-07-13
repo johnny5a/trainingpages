@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NX / Teamcenter / CAM — Free Videos & Posts</title>
+<style>
+  :root{
+    --bg:#0f1720; --panel:#161f2b; --border:#2a3646;
+    --text:#e7edf5; --muted:#93a2b4; --accent:#4fb0ff;
+    --chip:#22303f; --chip-active:#2f6fb0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0f1720,#0b121a); color:var(--text); min-height:100vh;
+  }
+  header{padding:32px 24px 16px; max-width:1200px; margin:0 auto;}
+  h1{margin:0 0 6px; font-size:1.6em; letter-spacing:-0.01em;}
+  header p{color:var(--muted); margin:0; font-size:0.92em; max-width:800px;}
+  #loadError{
+    display:none; max-width:1200px; margin:16px auto; padding:14px 18px; border-radius:10px;
+    background:#3a1f22; border:1px solid #6b2e33; color:#ffb4ba; font-size:0.9em;
+  }
+  .controls{max-width:1200px; margin:0 auto; padding:0 24px; display:flex; flex-wrap:wrap; gap:10px;}
+  .search{
+    flex:1 1 240px; background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    padding:10px 14px; color:var(--text); font-size:0.95em; outline:none;
+  }
+  .search::placeholder{color:var(--muted);}
+
+  .filter-bar{
+    max-width:1200px; margin:10px auto 0; padding:0 24px;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  }
+  .filter-field{display:flex; flex-direction:column; gap:3px;}
+  .filter-field label{color:var(--muted); font-size:0.68em; text-transform:uppercase; letter-spacing:.06em;}
+  .filter-field select{
+    background:var(--panel); border:1px solid var(--border); color:var(--text);
+    padding:7px 10px; border-radius:8px; font-size:0.85em; min-width:150px; max-width:220px;
+    outline:none; cursor:pointer;
+  }
+  .filter-field select:hover{border-color:var(--accent);}
+  #clearFiltersBtn{
+    align-self:flex-end; background:transparent; border:1px solid var(--border); color:var(--muted);
+    padding:8px 14px; border-radius:8px; font-size:0.85em; cursor:pointer; white-space:nowrap;
+  }
+  #clearFiltersBtn:hover{border-color:var(--accent); color:var(--text);}
+
+  .active-filters{
+    max-width:1200px; margin:10px auto 0; padding:0 24px;
+    display:flex; flex-wrap:wrap; gap:6px;
+  }
+  .active-chip{
+    display:flex; align-items:center; gap:6px; background:var(--chip-active); border:1px solid var(--chip-active);
+    color:#fff; padding:4px 8px 4px 12px; border-radius:999px; font-size:0.78em;
+  }
+  .active-chip button{
+    background:rgba(255,255,255,0.18); border:none; color:#fff; width:16px; height:16px; border-radius:50%;
+    cursor:pointer; font-size:0.75em; line-height:1; display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .active-chip button:hover{background:rgba(255,255,255,0.32);}
+
+  .count-bar{max-width:1200px; margin:12px auto 0; padding:0 24px; color:var(--muted); font-size:0.85em;}
+  .grid{
+    max-width:1200px; margin:14px auto 60px; padding:0 24px;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px;
+  }
+  .card{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; overflow:hidden;
+    display:flex; flex-direction:column; transition:border-color .12s;
+  }
+  .card:hover{border-color:var(--accent);}
+  .video-embed{position:relative; width:100%; padding-top:56.25%; background:#000; cursor:pointer;}
+  .video-embed iframe{position:absolute; top:0; left:0; width:100%; height:100%; border:0;}
+  .video-embed img.thumb{position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover;}
+  .play-btn{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:60px; height:60px; border-radius:50%; background:rgba(20,20,20,0.75);
+    border:2px solid rgba(255,255,255,0.85); display:flex; align-items:center; justify-content:center;
+    transition:background .15s, transform .15s;
+  }
+  .video-embed:hover .play-btn{background:rgba(220,40,40,0.85); transform:translate(-50%,-50%) scale(1.06);}
+  .play-btn::after{
+    content:""; border-style:solid; border-width:10px 0 10px 16px;
+    border-color:transparent transparent transparent #fff; margin-left:4px;
+  }
+  #serverNote{
+    max-width:1200px; margin:0 auto 4px; padding:12px 24px; color:var(--muted); font-size:0.82em;
+  }
+  #serverNote code{background:#1c2734; padding:2px 6px; border-radius:5px; color:#d7e3f0;}
+  .card-body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:6px; flex:1;}
+  .card h3{margin:0; font-size:1.02em; line-height:1.35;}
+  .card h3 a{color:var(--text); text-decoration:none;}
+  .card h3 a:hover{color:var(--accent); text-decoration:underline;}
+  .creator{color:var(--muted); font-size:0.8em;}
+  .desc{color:#c3cede; font-size:0.87em; line-height:1.45; margin:2px 0 0;}
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:10px;}
+  .tag{font-size:0.7em; padding:3px 9px; border-radius:999px; border:1px solid var(--border); color:var(--muted);}
+  .tag.product{color:#bcd9ff; border-color:#2b4c6f; background:rgba(79,176,255,0.08);}
+  .tag.kind-video{color:#f0c8e0; border-color:#6b2c56; background:rgba(220,90,190,0.1);}
+  .tag.kind-post{color:#bfe9d3; border-color:#2c5847; background:rgba(95,208,165,0.08);}
+  .tag.version{color:#f0d9a0; border-color:#6b5a2a; background:rgba(220,180,90,0.08);}
+  .tag.topic{color:#d7c8f5; border-color:#4c3b6f; background:rgba(150,110,220,0.1);}
+  .meta-row{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .date-badge{color:var(--muted); font-size:0.78em; white-space:nowrap;}
+  .date-badge.unknown{opacity:0.6; font-style:italic;}
+  .post-card{padding:16px 18px;}
+  .post-card .card-body{padding:0;}
+  .readlink{align-self:flex-start; margin-top:8px; font-size:0.85em; color:var(--accent); text-decoration:none;}
+  .readlink:hover{text-decoration:underline;}
+  .empty{max-width:1200px; margin:40px auto; padding:0 24px; color:var(--muted); text-align:center;}
+  footer{max-width:1200px; margin:0 auto 40px; padding:0 24px; color:var(--muted); font-size:0.78em; line-height:1.5;}
+  a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NX / Teamcenter / CAM — Free Videos &amp; Posts</h1>
+  <p>Individual free videos (click to play) and blog posts/lessons across Siemens, Saratech, Taylor Anderson, PROLIM, JANUS Engineering, LearnNX, Osewald and more. Filter or search below. Compiled July 2026.</p>
+</header>
+
+<div id="loadError">
+  Couldn't load <code>training_items_data.js</code>. Make sure that file is saved in the <b>same folder</b> as this HTML file, then reopen this page.
+</div>
+
+<div id="serverNote">
+  If clicking a video shows a YouTube "Error 153" instead of playing, that's because this page is open as a local file — YouTube blocks inline playback for pages without a real web address. Fix: double-click <code>Launch Catalog (Mac).command</code> in the same folder (first time only, right-click it and choose "Open" to get past the unidentified-developer warning). It starts a tiny local server and reopens this page so videos play normally. Until then, each video's title still links straight to YouTube.
+</div>
+
+<div class="controls">
+  <input class="search" id="searchBox" type="text" placeholder="Search by title, creator, or keyword...">
+</div>
+
+<div class="filter-bar">
+  <div class="filter-field">
+    <label for="sortSelect">Sort by</label>
+    <select id="sortSelect">
+      <option value="newest">Date: Newest first</option>
+      <option value="oldest">Date: Oldest first</option>
+      <option value="title">Title: A–Z</option>
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="kindSelect">Type</label>
+    <select id="kindSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="productSelect">Product Area</label>
+    <select id="productSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="versionSelect">Software Version</label>
+    <select id="versionSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="topicSelect">Topic / Area</label>
+    <select id="topicSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="creatorSelect">Creator / Source</label>
+    <select id="creatorSelect"></select>
+  </div>
+  <button id="clearFiltersBtn" type="button">Clear filters</button>
+</div>
+
+<div class="active-filters" id="activeFilters"></div>
+
+<div class="count-bar" id="countBar"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="emptyState" style="display:none;">No items match your filters.</div>
+
+<footer>
+  Data is automatically loaded from all <code>*_data.js</code>, <code>*items.js</code>, or <code>training*.js</code> files in this directory. Add new data files by creating new .js files (e.g., <code>new_training_items.js</code>, <code>additional_data.js</code>) in the same folder, using the same object format. The page picks up changes on reload. Videos are embedded via YouTube's privacy-enhanced player (youtube-nocookie.com); nothing plays until you click. Dates marked with "~" are approximate (inferred from the software version discussed, or from an indirect source) rather than confirmed from the page itself; "Date unknown" means no reliable publish date could be found — this is common for YouTube videos, which don't expose upload dates without rendering the page in a browser. Items without a date always sort to the bottom regardless of sort direction. Link availability and creator attribution were gathered via web search in July 2026 and may drift over time — worth a periodic re-check.
+</footer>
+
+<script>
+// Dynamically load all .js data files from the same directory
+async function loadAllDataFiles() {
+  let allItems = [];
+  
+  // List of data files to try loading (order matters - try specific names first)
+  const dataFilePatterns = ['training_items_data.js', '_data.js', 'items.js'];
+  
+  // Try to load files via directory listing first
+  try {
+    const response = await fetch('.');
+    const html = await response.text();
+    
+    // Extract all .js file names from the HTML directory listing
+    const jsFilesInDir = [];
+    const linkPattern = /href=["']([^"']+\.js)["']/gi;
+    let match;
+    while ((match = linkPattern.exec(html)) !== null) {
+      jsFilesInDir.push(match[1]);
+    }
+    
+    // Load all data files found (those containing 'data', 'items', or 'training')
+    for (const file of jsFilesInDir) {
+      if (file.toLowerCase().includes('data') || 
+          file.toLowerCase().includes('items') || 
+          file.toLowerCase().includes('training')) {
+        try {
+          const script = document.createElement('script');
+          script.src = file;
+          await new Promise((resolve, reject) => {
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        } catch (e) {
+          console.warn(`Could not load ${file}:`, e);
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('Directory listing not available, trying default files');
+    
+    // Fallback: load known data files
+    for (const file of dataFilePatterns) {
+      try {
+        const script = document.createElement('script');
+        script.src = file;
+        await new Promise((resolve) => {
+          script.onload = resolve;
+          script.onerror = resolve; // Don't fail on error, just continue
+          document.head.appendChild(script);
+        });
+      } catch (e) {
+        console.warn(`Could not load ${file}`);
+      }
+    }
+  }
+  
+  // Collect all ITEMS arrays from the global scope
+  for (const key in window) {
+    if (Array.isArray(window[key]) && (key.includes('ITEMS') || key.includes('DATA'))) {
+      allItems.push(...window[key]);
+    }
+  }
+  
+  return allItems;
+}
+
+// Load data and initialize
+let DATA = [];
+loadAllDataFiles().then(items => {
+  DATA = items;
+  if (DATA.length === 0) {
+    document.getElementById("loadError").style.display = "block";
+  } else {
+    renderAll();
+  }
+}).catch(e => {
+  console.error('Error loading data:', e);
+  document.getElementById("loadError").style.display = "block";
+});
+</script>
+
+<script>
+// Fallback for when scripts load synchronously
+function initializeData() {
+  if (DATA.length === 0) {
+    let allItems = [];
+    for (const key in window) {
+      if (Array.isArray(window[key]) && (key.includes('ITEMS') || key.includes('DATA'))) {
+        allItems.push(...window[key]);
+      }
+    }
+    if (allItems.length > 0) {
+      DATA = allItems;
+      renderAll();
+    }
+  }
+}
+
+const state = { search:"", kind:"All", product:"All", creator:"All", version:"All", topic:"All", sort:"newest" };
+
+function unique(arr){ return [...new Set(arr)]; }
+
+// Turns "2024-08-15" or "2025-06" into a sortable number (YYYYMMDD-ish). Missing dates
+// sort to the very end regardless of newest/oldest direction (handled in the sort compare fn).
+function dateSortValue(dateStr){
+  if(!dateStr) return null;
+  const parts = dateStr.split("-");
+  const y = parseInt(parts[0],10) || 0;
+  const m = parts[1] ? parseInt(parts[1],10) : 1;
+  const day = parts[2] ? parseInt(parts[2],10) : 1;
+  return y*10000 + m*100 + day;
+}
+
+function formatDate(d){
+  if(!d.date) return "Date unknown";
+  const parts = d.date.split("-");
+  const months = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  let out;
+  if(parts.length === 3) out = `${months[parseInt(parts[1],10)]} ${parseInt(parts[2],10)}, ${parts[0]}`;
+  else if(parts.length === 2) out = `${months[parseInt(parts[1],10)]} ${parts[0]}`;
+  else out = parts[0];
+  return d.dateApprox ? "~" + out : out;
+}
+
+const kindOptions = ["All", "video", "post"];
+const productOptions = ["All", ...unique(DATA.flatMap(d=>d.product)).sort()];
+const creatorOptions = ["All", ...unique(DATA.map(d=>d.creator)).sort()];
+const versionOptions = ["All", ...unique(DATA.map(d=>d.version || "Not version-specific")).sort(
+  (a,b)=> (a==="Not version-specific") - (b==="Not version-specific") || a.localeCompare(b)
+)];
+const topicOptions = ["All", ...unique(DATA.flatMap(d=>d.topic || [])).sort()];
+
+function kindLabel(k){ return k === "video" ? "Video" : k === "post" ? "Blog Post / Lesson" : k; }
+
+const filterFields = [
+  { key:"kind",     selectId:"kindSelect",     options:kindOptions,     label:"Type",             fmt:kindLabel },
+  { key:"product",  selectId:"productSelect",  options:productOptions,  label:"Product Area" },
+  { key:"version",  selectId:"versionSelect",  options:versionOptions,  label:"Software Version" },
+  { key:"topic",    selectId:"topicSelect",    options:topicOptions,    label:"Topic / Area" },
+  { key:"creator",  selectId:"creatorSelect",  options:creatorOptions,  label:"Creator / Source" },
+];
+
+function populateSelects(){
+  filterFields.forEach(f=>{
+    const el = document.getElementById(f.selectId);
+    el.innerHTML = "";
+    f.options.forEach(opt=>{
+      const o = document.createElement("option");
+      o.value = opt;
+      o.textContent = (opt==="All" ? "All " + f.label : (f.fmt ? f.fmt(opt) : opt));
+      el.appendChild(o);
+    });
+    el.value = state[f.key];
+    el.onchange = ()=>{ state[f.key] = el.value; renderAll(); };
+  });
+}
+
+function renderActiveFilters(){
+  const wrap = document.getElementById("activeFilters");
+  wrap.innerHTML = "";
+  filterFields.forEach(f=>{
+    if(state[f.key] !== "All"){
+      const chip = document.createElement("div");
+      chip.className = "active-chip";
+      const label = f.fmt ? f.fmt(state[f.key]) : state[f.key];
+      chip.innerHTML = `<span>${f.label}: ${label}</span>`;
+      const x = document.createElement("button");
+      x.textContent = "×";
+      x.onclick = ()=>{ state[f.key] = "All"; renderAll(); };
+      chip.appendChild(x);
+      wrap.appendChild(chip);
+    }
+  });
+  if(state.search.trim()){
+    const chip = document.createElement("div");
+    chip.className = "active-chip";
+    chip.innerHTML = `<span>Search: "${state.search.trim()}"</span>`;
+    const x = document.createElement("button");
+    x.textContent = "×";
+    x.onclick = ()=>{ state.search=""; document.getElementById("searchBox").value=""; renderAll(); };
+    chip.appendChild(x);
+    wrap.appendChild(chip);
+  }
+}
+
+function matchesFilters(d, q){
+  const dVersion = d.version || "Not version-specific";
+  const dTopics = d.topic || [];
+  if(state.kind!=="All" && d.kind!==state.kind) return false;
+  if(state.product!=="All" && !d.product.includes(state.product)) return false;
+  if(state.creator!=="All" && d.creator!==state.creator) return false;
+  if(state.version!=="All" && dVersion!==state.version) return false;
+  if(state.topic!=="All" && !dTopics.includes(state.topic)) return false;
+  if(q){
+    const hay = (d.title+" "+d.creator+" "+d.desc+" "+d.product.join(" ")+" "+dVersion+" "+dTopics.join(" ")).toLowerCase();
+    if(!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function renderGrid(){
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("emptyState");
+  const q = state.search.trim().toLowerCase();
+
+  const filtered = DATA.filter(d=>matchesFilters(d,q));
+
+  filtered.sort((a,b)=>{
+    if(state.sort === "title") return a.title.localeCompare(b.title);
+    const av = dateSortValue(a.date), bv = dateSortValue(b.date);
+    if(av===null && bv===null) return a.title.localeCompare(b.title);
+    if(av===null) return 1;  // unknown dates always sink to the bottom
+    if(bv===null) return -1;
+    return state.sort === "oldest" ? (av-bv) : (bv-av);
+  });
+
+  document.getElementById("countBar").textContent = "Showing " + filtered.length + " of " + DATA.length + " items";
+
+  grid.innerHTML = "";
+  empty.style.display = filtered.length ? "none" : "block";
+
+  filtered.forEach(d=>{
+    const card = document.createElement("div");
+    card.className = "card" + (d.kind==="post" ? " post-card" : "");
+
+    const dVersion = d.version || "Not version-specific";
+    const dTopics = d.topic || [];
+    const dateLabel = formatDate(d);
+    const dateHtml = `<span class="date-badge${d.date ? "" : " unknown"}">${dateLabel}</span>`;
+    const tagsHtml = `
+      ${d.product.map(p=>`<span class="tag product">${p}</span>`).join("")}
+      <span class="tag kind-${d.kind}">${kindLabel(d.kind)}</span>
+      <span class="tag version">${dVersion}</span>
+      ${dTopics.map(t=>`<span class="tag topic">${t}</span>`).join("")}
+    `;
+
+    if(d.kind === "video"){
+      card.innerHTML = `
+        <div class="video-embed" data-ytid="${d.youtubeId}" data-title="${d.title}">
+          <img class="thumb" src="https://img.youtube.com/vi/${d.youtubeId}/hqdefault.jpg" alt="${d.title} thumbnail" loading="lazy">
+          <div class="play-btn"></div>
+        </div>
+        <div class="card-body">
+          <h3><a href="${d.link}" target="_blank" rel="noopener">${d.title}</a></h3>
+          <div class="meta-row"><span class="creator">${d.creator}</span>${dateHtml}</div>
+          <p class="desc">${d.desc}</p>
+          <div class="tags">${tagsHtml}</div>
+        </div>
+      `;
+      const embedBox = card.querySelector(".video-embed");
+      embedBox.addEventListener("click", ()=>{
+        const id = embedBox.dataset.ytid;
+        const title = embedBox.dataset.title;
+        embedBox.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="${title}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>`;
+        embedBox.style.cursor = "default";
+      }, { once:true });
+    } else {
+      card.innerHTML = `
+        <div class="card-body">
+          <h3><a href="${d.link}" target="_blank" rel="noopener">${d.title}</a></h3>
+          <div class="meta-row"><span class="creator">${d.creator}</span>${dateHtml}</div>
+          <p class="desc">${d.desc}</p>
+          <a class="readlink" href="${d.link}" target="_blank" rel="noopener">Read post &rarr;</a>
+          <div class="tags">${tagsHtml}</div>
+        </div>
+      `;
+    }
+    grid.appendChild(card);
+  });
+}
+
+function renderAll(){
+  populateSelects();
+  document.getElementById("sortSelect").value = state.sort;
+  renderActiveFilters();
+  renderGrid();
+}
+
+document.getElementById("sortSelect").addEventListener("change", e=>{
+  state.sort = e.target.value;
+  renderGrid();
+});
+
+document.getElementById("searchBox").addEventListener("input", e=>{
+  state.search = e.target.value;
+  renderActiveFilters();
+  renderGrid();
+});
+
+document.getElementById("clearFiltersBtn").addEventListener("click", ()=>{
+  state.kind="All"; state.product="All"; state.version="All"; state.topic="All"; state.creator="All";
+  state.search="";
+  document.getElementById("searchBox").value="";
+  renderAll();
+});
+
+// Initial renderAll will be called by the async data loader above
+// or by the synchronous fallback when data files are ready
+</script>
+
+</body>
+</html>
