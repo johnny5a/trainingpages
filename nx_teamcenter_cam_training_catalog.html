@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NX / Teamcenter / CAM Free Training Catalog</title>
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  /* This page predates the shared design system, so it defines its own
+     :root palette below — identical values to assets/base.css, kept local
+     so this page still works standalone. Only the .topnav styles are new,
+     pulled in from base.css to match every other page on the site. */
+  :root{
+    --bg:#0f1720; --panel:#161f2b; --panel2:#1c2734; --border:#2a3646;
+    --text:#e7edf5; --muted:#93a2b4; --accent:#4fb0ff; --accent2:#5fd0a5;
+    --chip:#22303f; --chip-active:#2f6fb0;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0f1720,#0b121a); color:var(--text); min-height:100vh;
+  }
+  header{padding:32px 24px 20px; max-width:1100px; margin:0 auto;}
+  h1{margin:0 0 6px; font-size:1.7em; letter-spacing:-0.01em;}
+  header p{color:var(--muted); margin:0; font-size:0.95em;}
+  .controls{
+    max-width:1100px; margin:0 auto 8px; padding:0 24px;
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+  }
+  .search{
+    flex:1 1 240px; background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    padding:10px 14px; color:var(--text); font-size:0.95em; outline:none;
+  }
+  .search::placeholder{color:var(--muted);}
+  .filter-group{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{
+    background:var(--chip); border:1px solid var(--border); color:var(--text);
+    padding:6px 12px; border-radius:999px; font-size:0.85em; cursor:pointer; user-select:none;
+    transition:background .15s, border-color .15s;
+  }
+  .chip:hover{border-color:var(--accent);}
+  .chip.active{background:var(--chip-active); border-color:var(--chip-active);}
+  .filters-row{max-width:1100px; margin:0 auto; padding:8px 24px 4px; display:flex; flex-direction:column; gap:10px;}
+  .filters-label{color:var(--muted); font-size:0.75em; text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px;}
+  .count-bar{max-width:1100px; margin:10px auto 0; padding:0 24px; color:var(--muted); font-size:0.85em;}
+  .grid{
+    max-width:1100px; margin:16px auto 60px; padding:0 24px;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px;
+  }
+  .card{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px;
+    display:flex; flex-direction:column; gap:8px; transition:transform .12s, border-color .12s;
+  }
+  .card:hover{border-color:var(--accent); transform:translateY(-2px);}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .card h3{margin:0; font-size:1.05em; line-height:1.3;}
+  .card h3 a{color:var(--text); text-decoration:none;}
+  .card h3 a:hover{color:var(--accent); text-decoration:underline;}
+  .provider{color:var(--muted); font-size:0.82em;}
+  .desc{color:#c3cede; font-size:0.88em; line-height:1.45; margin:0;}
+  .tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:8px;}
+  .tag{
+    font-size:0.72em; padding:3px 9px; border-radius:999px; border:1px solid var(--border); color:var(--muted);
+  }
+  .tag.product{color:#bcd9ff; border-color:#2b4c6f; background:rgba(79,176,255,0.08);}
+  .tag.type{color:#bfe9d3; border-color:#2c5847; background:rgba(95,208,165,0.08);}
+  .tag.cost-free{color:#c8f0b0; border-color:#3d6b2a; background:rgba(140,220,90,0.08);}
+  .tag.cost-mixed{color:#f0d9a0; border-color:#6b5a2a; background:rgba(220,180,90,0.08);}
+  .empty{max-width:1100px; margin:40px auto; padding:0 24px; color:var(--muted); text-align:center;}
+  footer{max-width:1100px; margin:0 auto 40px; padding:0 24px; color:var(--muted); font-size:0.8em;}
+  a{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<nav class="topnav"><div class="topnav-inner" id="siteNav"></div></nav>
+
+<header>
+  <h1>NX / Teamcenter / CAM &mdash; Free Training Catalog</h1>
+  <p>A curated list of free (or free-tier) training, videos, blogs, and communities for Siemens NX, Teamcenter, and NX CAM. Filter below or search by keyword. Compiled July 2026 &mdash; always confirm current pricing/access directly on each site.</p>
+</header>
+
+<div class="controls">
+  <input class="search" id="searchBox" type="text" placeholder="Search by name, provider, or keyword...">
+</div>
+
+<div class="filters-row">
+  <div>
+    <div class="filters-label">Product Area</div>
+    <div class="filter-group" id="productFilters"></div>
+  </div>
+  <div>
+    <div class="filters-label">Resource Type</div>
+    <div class="filter-group" id="typeFilters"></div>
+  </div>
+  <div>
+    <div class="filters-label">Cost</div>
+    <div class="filter-group" id="costFilters"></div>
+  </div>
+</div>
+
+<div class="count-bar" id="countBar"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="emptyState" style="display:none;">No resources match your filters.</div>
+
+<footer>Save this file anywhere (e.g. Google Drive) and open it in a browser &mdash; it works fully offline, no server required.</footer>
+
+<script>
+const DATA = [
+  // ---- Official Siemens ----
+  {name:"Siemens Xcelerator Academy", provider:"Siemens", product:["NX","Teamcenter","CAM"], type:"Course Platform", cost:"Free", link:"https://www.siemens.com/en-us/training/xcelerator-academy/", desc:"Siemens' official learning hub with 4,000+ on-demand courses, tutorials, and short videos covering NX, Teamcenter, Tecnomatix and more. Free for academic partners, students, and many customers."},
+  {name:"Learning Advantage (Academic)", provider:"Siemens Academic", product:["NX","Teamcenter"], type:"Course Platform", cost:"Free", link:"https://blogs.sw.siemens.com/academic/learning-advantage-online-training-free-for-students-and-educators-at-our-academic-partners/", desc:"3,000+ online courses and assessments for NX, Teamcenter, Tecnomatix and LMS, free to students/educators at Siemens academic partner institutions."},
+  {name:"NX Manufacturing Blog", provider:"Siemens", product:["CAM"], type:"Blog", cost:"Free", link:"https://blogs.sw.siemens.com/nx-manufacturing/", desc:"Official NX for Manufacturing blog with self-study tutorials, productivity tips, and free NX CAM learning resource roundups."},
+  {name:"NX Design Blog", provider:"Siemens", product:["NX"], type:"Blog", cost:"Free", link:"https://blogs.sw.siemens.com/nx-design/", desc:"Official NX CAD blog covering modeling techniques, Designcenter tutorials, and how-to guides."},
+  {name:"Siemens Academic & Future Workforce Blog", provider:"Siemens Academic", product:["NX","Teamcenter"], type:"Blog", cost:"Free", link:"https://blogs.sw.siemens.com/academic/", desc:"Ongoing posts pointing to free NX tutorials, NX 10 online tutorial, Learning Advantage access, and Xcelerator Academy curriculum for students/educators."},
+  {name:"Siemens Digital Industries Community", provider:"Siemens", product:["NX","Teamcenter","CAM"], type:"Forum / Community", cost:"Free", link:"https://community.sw.siemens.com/", desc:"Official user community and discussion forums, including a dedicated NX CAM topic and NX CAM Postprocessor Group for troubleshooting and best practices."},
+  {name:"Siemens NX Tutorials (YouTube)", provider:"Siemens", product:["NX","CAM"], type:"YouTube Channel", cost:"Free", link:"https://www.youtube.com/user/SiemensNxTutorials", desc:"Tutorials spanning NX CAD, CAM and CAE for beginner through advanced users."},
+  {name:"Siemens NX Resource Library / Webinars", provider:"Siemens", product:["NX","CAM"], type:"Webinar Series", cost:"Free", link:"https://plm.automation.siemens.com/global/en/webinar/nx-learning-resources/60337", desc:"On-demand webinars including NX for Manufacturing training series (turbomachinery, 5-axis toolpaths, machine tool simulation) and general NX learning resources."},
+  {name:"Intro to Siemens NX (Coursera)", provider:"Siemens / Coursera", product:["NX","CAM"], type:"Course Platform", cost:"Free to audit", link:"https://www.coursera.org/learn/engineering-essentials-with-nx", desc:"Siemens-authored Coursera course, 'Engineering Essentials and Part Design,' covering CAD/CAM/CAE fundamentals in NX."},
+  {name:"Siemens NX Mastery (Coursera)", provider:"Siemens / Coursera", product:["NX"], type:"Course Platform", cost:"Free to audit", link:"https://www.coursera.org/learn/advanced-engineering-design-with-nx", desc:"Follow-on Coursera course on advanced NX design and applications."},
+
+  // ---- Saratech ----
+  {name:"Saratech Customer Enablement Series (CES)", provider:"Saratech", product:["NX","Teamcenter","CAM"], type:"Webinar Series", cost:"Free", link:"https://saratech.com/on-demand-learning/", desc:"Free 30-minutes-or-less sessions led by Siemens software experts covering PLM data management, NC programming, toolpath optimization, and automation."},
+  {name:"Saratech NX Training Courses (page)", provider:"Saratech", product:["NX"], type:"Official Training Portal", cost:"Mixed (some free)", link:"https://saratech.com/nx-training-courses/", desc:"Saratech's NX training course catalog, spanning free intro content to paid deep-dive courses."},
+  {name:"Saratech Teamcenter Training Courses (page)", provider:"Saratech", product:["Teamcenter"], type:"Official Training Portal", cost:"Mixed (some free)", link:"https://saratech.com/teamcenter-training-courses/", desc:"Saratech's Teamcenter-focused training catalog."},
+  {name:"Saratech YouTube Channel", provider:"Saratech", product:["NX","Teamcenter","CAM"], type:"YouTube Channel", cost:"Free", link:"https://www.youtube.com/channel/UCPySPjjZVnbeYLDO7d_hpbA", desc:"Solutions webinars, training sessions, and tips-and-tricks videos for engineers and product development teams."},
+  {name:"'From CAD to PLM' Curated Video Guide", provider:"Saratech (blog)", product:["NX","Teamcenter"], type:"Blog", cost:"Free", link:"https://saratech.com/2026/04/nx-teamcenter-video-guide-for-engineers/", desc:"Saratech article organizing essential workflows into a video guide: NX CAD fundamentals, wire harness design, analysis, reverse engineering, and Teamcenter basics."},
+
+  // ---- Taylor Anderson ----
+  {name:"Taylor Anderson NX Videos", provider:"Taylor Anderson", product:["NX"], type:"YouTube Channel", cost:"Free", link:"https://www.youtube.com/channel/UCr-XxKwkCv6SjvORsqN0zww", desc:"Short, focused videos on NX tips, tricks, how-tos, and FAQs, especially parametric part/assembly modeling and template model creation, from a Siemens NX product manager."},
+
+  // ---- LearnNX ----
+  {name:"LearnNX.com", provider:"LearnNX", product:["NX"], type:"Course Platform", cost:"Free", link:"https://learnnx.com/", desc:"Step-by-step NX tutorials built from real training experience, covering modeling, drafting, freeform/surfacing, sheet metal, and part-family automation, with self-check exercises."},
+  {name:"learnNX (YouTube)", provider:"LearnNX", product:["NX"], type:"YouTube Channel", cost:"Free", link:"https://www.youtube.com/@learnNX", desc:"Companion YouTube channel to learnnx.com with modeling tutorial playlists."},
+
+  // ---- Teamcenter specialists ----
+  {name:"TcToolbox Learning Center", provider:"TcToolbox", product:["Teamcenter"], type:"Course Platform", cost:"Mixed (some free)", link:"https://www.tctoolbox.com/courselist", desc:"Teamcenter-focused courses spanning multiple versions (2312–2512): Using/Administration/Developer/Installation Essentials, What's New releases, and ITK programming."},
+  {name:"TcToolbox YouTube Channel", provider:"TcToolbox", product:["Teamcenter"], type:"YouTube Channel", cost:"Free", link:"https://www.youtube.com/@TcToolbox", desc:"Demonstrations, lectures, and tips on core Teamcenter fundamentals and Active Workspace."},
+  {name:"AWToolbox Training Blog", provider:"AWToolbox", product:["Teamcenter"], type:"Blog", cost:"Free", link:"https://www.awtoolbox.com/blog", desc:"Blog covering Active Workspace and Teamcenter training topics, use cases, and troubleshooting."},
+
+  // ---- Resellers / VARs ----
+  {name:"PROLIM Free 30-Day NX Training", provider:"PROLIM", product:["NX"], type:"Official Training Portal", cost:"Free trial", link:"https://www.prolim.com/training/free-30-days-of-online-siemens-nx-training/", desc:"30-day online program (with Siemens) covering foundational to advanced NX CAD, expert-led sessions, and a completion certificate."},
+  {name:"PROLIM Tips & Tricks Blog", provider:"PROLIM", product:["NX"], type:"Blog", cost:"Free", link:"https://www.prolim.com/tips-and-tricks-nx-cad-tutorial/", desc:"NX CAD tips-and-tricks articles from a Siemens Gold reseller."},
+  {name:"Applied CAx Resource Library & Tutorial Archive", provider:"Applied CAx", product:["NX","CAM"], type:"Blog", cost:"Mixed (some free)", link:"https://www.appliedcax.com/resources/nx-cam/", desc:"NX CAM/CAD tutorial archive and resource library from a Siemens VAR; most structured courses are paid but many articles and videos are free."},
+  {name:"Longterm Technology Services Webinars", provider:"Longterm Tec", product:["NX","CAM","Teamcenter"], type:"Webinar Series", cost:"Free", link:"https://longtermtec.com/siemens-nx-cam-teamcenter-integration-webinar/", desc:"Free webinars on NX CAM and Teamcenter integration, including live demos and case studies."},
+  {name:"Swoosh Technologies On-Demand Webinars", provider:"Swoosh Technologies", product:["NX","Teamcenter","CAM"], type:"Webinar Series", cost:"Free", link:"https://www.swooshtech.com/siemens-webinars/siemens-software-on-demand-webinars/", desc:"On-demand Siemens software webinars from a Siemens reseller/partner."},
+  {name:"JANUS Engineering Quick Tips", provider:"JANUS Engineering", product:["NX","CAM"], type:"Blog", cost:"Free", link:"https://www.janus-engineering.com/fr_en/news/quicktips/", desc:"NX CAD/CAM quick-tip articles and tutorials authored by NX expert Emmanuel Hiard."},
+  {name:"Osewald GmbH Siemens NX Tutorials", provider:"Osewald GmbH", product:["NX"], type:"YouTube Channel", cost:"Free", link:"https://www.youtube.com/channel/UCwnk0Dg90TK5wYfP-WTQP_Q/videos", desc:"Tips, tricks, and tutorials for Siemens NX from a German Siemens partner."},
+
+  // ---- Course aggregators ----
+  {name:"Class Central — Siemens NX Courses", provider:"Class Central", product:["NX","Teamcenter","CAM"], type:"Course Platform", cost:"Mixed (some free)", link:"https://www.classcentral.com/subject/siemens-nx", desc:"Aggregator listing free and paid NX/Teamcenter courses across Udemy, Coursera and other providers — useful for discovering what's currently free."},
+  {name:"Udemy — Teamcenter Basics", provider:"Udemy", product:["Teamcenter"], type:"Course Platform", cost:"Free", link:"https://www.udemy.com/course/teamcenter-basics/", desc:"Free introductory Udemy course on Siemens PLM Teamcenter Solutions, focused on design and manufacturing activities."},
+
+  // ---- Forums / community ----
+  {name:"Practical Machinist — CAD/CAM Forum", provider:"Practical Machinist", product:["CAM"], type:"Forum / Community", cost:"Free", link:"https://www.practicalmachinist.com/forum/forums/cad-cam.100/", desc:"Large manufacturing technology forum with active NX CAM postprocessor, toolpath, and workflow discussion threads."},
+  {name:"CNCZone — UG NX Forum", provider:"CNCZone", product:["NX","CAM"], type:"Forum / Community", cost:"Free", link:"https://www.cnczone.com/forums/ug-nx/", desc:"Free community forum dedicated to UG/NX CAD-CAM discussion, toolpaths, and post processors."},
+];
+
+const state = { search:"", product:"All", type:"All", cost:"All" };
+
+function unique(arr){ return [...new Set(arr)]; }
+
+const productOptions = ["All", ...unique(DATA.flatMap(d=>d.product))];
+const typeOptions = ["All", ...unique(DATA.map(d=>d.type))];
+const costOptions = ["All", ...unique(DATA.map(d=>d.cost))];
+
+function renderFilters(containerId, options, stateKey){
+  const el = document.getElementById(containerId);
+  el.innerHTML = "";
+  options.forEach(opt=>{
+    const chip = document.createElement("div");
+    chip.className = "chip" + (state[stateKey]===opt ? " active" : "");
+    chip.textContent = opt;
+    chip.onclick = ()=>{ state[stateKey] = opt; renderAll(); };
+    el.appendChild(chip);
+  });
+}
+
+function costTagClass(cost){
+  if(cost === "Free") return "cost-free";
+  return "cost-mixed";
+}
+
+function renderGrid(){
+  const grid = document.getElementById("grid");
+  const empty = document.getElementById("emptyState");
+  const q = state.search.trim().toLowerCase();
+
+  const filtered = DATA.filter(d=>{
+    if(state.product!=="All" && !d.product.includes(state.product)) return false;
+    if(state.type!=="All" && d.type!==state.type) return false;
+    if(state.cost!=="All" && d.cost!==state.cost) return false;
+    if(q){
+      const hay = (d.name+" "+d.provider+" "+d.desc+" "+d.product.join(" ")+" "+d.type).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("countBar").textContent = filtered.length + " resource" + (filtered.length===1?"":"s");
+
+  grid.innerHTML = "";
+  empty.style.display = filtered.length ? "none" : "block";
+
+  filtered.forEach(d=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-top">
+        <h3><a href="${d.link}" target="_blank" rel="noopener">${d.name}</a></h3>
+      </div>
+      <div class="provider">${d.provider}</div>
+      <p class="desc">${d.desc}</p>
+      <div class="tags">
+        ${d.product.map(p=>`<span class="tag product">${p}</span>`).join("")}
+        <span class="tag type">${d.type}</span>
+        <span class="tag ${costTagClass(d.cost)}">${d.cost}</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderAll(){
+  renderFilters("productFilters", productOptions, "product");
+  renderFilters("typeFilters", typeOptions, "type");
+  renderFilters("costFilters", costOptions, "cost");
+  renderGrid();
+}
+
+document.getElementById("searchBox").addEventListener("input", e=>{
+  state.search = e.target.value;
+  renderGrid();
+});
+
+renderAll();
+</script>
+<script src="assets/site-nav.js"></script>
+<script>renderTopNav("siteNav");</script>
+
+</body>
+</html>

@@ -7,20 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
 <style>
-  :root{
-    --bg:#0f1720; --panel:#161f2b; --panel2:#1c2734; --border:#2a3646;
-    --text:#e7edf5; --muted:#93a2b4; --accent:#4fb0ff; --safety:#ff8a3d;
-    --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
-    --sans:"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  *{box-sizing:border-box;}
-  html{-webkit-font-smoothing:antialiased;}
-  body{
-    margin:0; font-family:var(--sans); background:
-      linear-gradient(180deg,#0f1720,#0b121a);
-    color:var(--text); min-height:100vh; position:relative;
-  }
   /* faint drafting grid, like graph/vellum paper */
   body::before{
     content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
@@ -32,7 +20,7 @@
   }
   .wrap{max-width:880px; margin:0 auto; padding:0 24px; position:relative; z-index:1;}
 
-  header{padding:64px 0 8px;}
+  header{padding:56px 0 8px;}
   .eyebrow{
     font-family:var(--mono); font-size:0.78em; letter-spacing:0.14em; color:var(--safety);
     display:flex; align-items:center; gap:10px; margin-bottom:18px;
@@ -56,7 +44,6 @@
   }
   .card:hover{border-color:var(--accent); transform:translateX(3px); background:var(--panel2);}
   .card:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
-  /* registration-mark corners, drafting-sheet style */
   .card::before, .card::after{
     content:""; position:absolute; width:9px; height:9px; border:1px solid var(--border);
     transition:border-color .15s;
@@ -71,76 +58,32 @@
   .card p{margin:0; color:var(--muted); font-size:0.93em; line-height:1.55; max-width:60ch;}
   .card-arrow{
     font-family:var(--mono); font-size:0.85em; color:var(--accent); white-space:nowrap;
-    display:inline-flex; align-items:center; gap:6px; margin-top:14px;
+    display:inline-flex; align-items:center; gap:6px; margin-top:14px; transition:gap .15s;
   }
   .card:hover .card-arrow{gap:10px;}
-  .card-arrow{transition:gap .15s;}
   .card-tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:16px;}
   .card-tags span{
     font-family:var(--mono); font-size:0.68em; padding:3px 8px; border-radius:999px;
     border:1px solid var(--border); color:var(--muted);
   }
 
-  /* drafting title block footer */
-  .titleblock{
-    margin:64px 0 0; border:1px solid var(--border); border-radius:4px; background:var(--panel);
-    font-family:var(--mono); font-size:0.76em; color:var(--muted); overflow:hidden;
-  }
-  .titleblock .tb-row{display:grid; grid-template-columns:1fr 1fr 1fr; }
-  .titleblock .tb-cell{
-    padding:10px 14px; border-top:1px solid var(--border); border-right:1px solid var(--border);
-  }
-  .titleblock .tb-row:first-child .tb-cell{border-top:none;}
-  .titleblock .tb-cell:last-child{border-right:none;}
-  .titleblock .tb-label{display:block; color:#5c6b7e; text-transform:uppercase; letter-spacing:.08em; font-size:0.85em; margin-bottom:3px;}
-  .titleblock .tb-value{color:var(--text);}
-
+  .titleblock{margin:64px 0 0;}
   footer{padding:20px 0 56px; color:#5c6b7e; font-size:0.8em; line-height:1.6; font-family:var(--mono);}
-  a{color:var(--accent);}
-
-  @media (max-width:560px){
-    .titleblock .tb-row{grid-template-columns:1fr;}
-    .titleblock .tb-cell{border-right:none;}
-  }
 </style>
 </head>
 <body>
+
+<nav class="topnav"><div class="topnav-inner" id="siteNav"></div></nav>
 
 <div class="wrap">
 
   <header>
     <div class="eyebrow">NX · TEAMCENTER · CAM</div>
-    <h1>Free training,<br><span class="thin">two ways in.</span></h1>
-    <p>A self-hosted index of no-cost learning material for Siemens NX, Teamcenter, and NX CAM — pick whichever shape of resource fits what you're looking for right now.</p>
+    <h1>Free training,<br><span class="thin">sorted by area.</span></h1>
+    <p>A self-hosted index of no-cost learning material for Siemens NX, Teamcenter, and NX CAM — pick the product area you're working in, or browse structured courses and platforms.</p>
   </header>
 
-  <div class="cards">
-
-    <a class="card" href="nx_teamcenter_cam_item_catalog.html">
-      <div class="card-top">
-        <span class="card-index">SHEET 01</span>
-      </div>
-      <h2>Individual Videos &amp; Posts</h2>
-      <p>Browse single YouTube tutorials and blog lessons one at a time — filterable by product area, software version, and topic. Click any thumbnail to play in place.</p>
-      <div class="card-tags">
-        <span>Siemens</span><span>Saratech</span><span>Taylor Anderson</span><span>PROLIM</span><span>JANUS Engineering</span><span>LearnNX</span><span>Osewald</span>
-      </div>
-      <div class="card-arrow">Open the catalog &rarr;</div>
-    </a>
-
-    <a class="card" href="nx_teamcenter_cam_training_catalog.html">
-      <div class="card-top">
-        <span class="card-index">SHEET 02</span>
-      </div>
-      <h2>Structured Courses &amp; Platforms</h2>
-      <p>Whole training portals, course platforms, webinar series, YouTube channels, and community forums — organized by product area, resource type, and cost.</p>
-      <div class="card-tags">
-        <span>Xcelerator Academy</span><span>Learning Advantage</span><span>TcToolbox</span><span>Coursera</span><span>Forums</span>
-      </div>
-      <div class="card-arrow">Open the catalog &rarr;</div>
-    </a>
-
-  </div>
+  <div class="cards" id="cardGrid"></div>
 
   <div class="titleblock">
     <div class="tb-row">
@@ -151,10 +94,30 @@
   </div>
 
   <footer>
-    Data lives alongside each page — edit <code>training_items_data.js</code> or the source array in the training catalog to add entries. Link availability and creator attribution were gathered via web search and may drift over time.
+    Data for the three video/post catalogs lives in <code>assets/catalog-data.js</code> — edit it to add, edit, or remove entries. This homepage and the nav bar on every page are generated from <code>assets/site-nav.js</code>; add a page there and it appears everywhere automatically. Link availability and creator attribution were gathered via web search and may drift over time.
   </footer>
 
 </div>
+
+<script src="assets/site-nav.js"></script>
+<script>
+  renderTopNav("siteNav");
+
+  const cardGrid = document.getElementById("cardGrid");
+  cardGrid.innerHTML = SITE_PAGES.map(p => `
+    <a class="card" href="${p.href}">
+      <div class="card-top">
+        <span class="card-index">SHEET ${p.sheet}</span>
+      </div>
+      <h2>${p.label}</h2>
+      <p>${p.description}</p>
+      <div class="card-tags">
+        ${p.tags.map(t => `<span>${t}</span>`).join("")}
+      </div>
+      <div class="card-arrow">Open the catalog &rarr;</div>
+    </a>
+  `).join("");
+</script>
 
 </body>
 </html>
