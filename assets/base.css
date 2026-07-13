@@ -1,0 +1,54 @@
+/*
+  Shared design tokens + top nav, used by every page on the site (index,
+  product catalogs, and the courses/platforms page). Product-catalog-specific
+  styles (cards, grid, filters) live in assets/catalog.css instead, so pages
+  that don't need them stay lighter.
+*/
+:root{
+  --bg:#0f1720; --panel:#161f2b; --panel2:#1c2734; --border:#2a3646;
+  --text:#e7edf5; --muted:#93a2b4; --accent:#4fb0ff; --safety:#ff8a3d;
+  --chip:#22303f; --chip-active:#2f6fb0;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --sans:"IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box;}
+html{-webkit-font-smoothing:antialiased;}
+body{
+  margin:0; font-family:var(--sans);
+  background:linear-gradient(180deg,#0f1720,#0b121a);
+  color:var(--text); min-height:100vh;
+}
+a{color:var(--accent);}
+
+/* Top nav, present on every page */
+.topnav{
+  border-bottom:1px solid var(--border); background:rgba(22,31,43,0.6);
+  position:sticky; top:0; z-index:20; backdrop-filter:blur(6px);
+}
+.topnav-inner{
+  max-width:1200px; margin:0 auto; padding:14px 24px;
+  display:flex; flex-wrap:wrap; gap:4px; align-items:center;
+}
+.topnav-link{
+  font-family:var(--mono); font-size:0.8em; letter-spacing:0.02em;
+  color:var(--muted); text-decoration:none; padding:6px 12px; border-radius:6px;
+  transition:color .15s, background .15s;
+}
+.topnav-link:hover{color:var(--text); background:var(--panel2);}
+.topnav-link.active{color:var(--text); background:var(--chip-active);}
+
+/* Drafting title-block footer, reused wherever a page wants one */
+.titleblock{
+  border:1px solid var(--border); border-radius:4px; background:var(--panel);
+  font-family:var(--mono); font-size:0.76em; color:var(--muted); overflow:hidden;
+}
+.titleblock .tb-row{display:grid; grid-template-columns:1fr 1fr 1fr;}
+.titleblock .tb-cell{padding:10px 14px; border-top:1px solid var(--border); border-right:1px solid var(--border);}
+.titleblock .tb-row:first-child .tb-cell{border-top:none;}
+.titleblock .tb-cell:last-child{border-right:none;}
+.titleblock .tb-label{display:block; color:#5c6b7e; text-transform:uppercase; letter-spacing:.08em; font-size:0.85em; margin-bottom:3px;}
+.titleblock .tb-value{color:var(--text);}
+@media (max-width:560px){
+  .titleblock .tb-row{grid-template-columns:1fr;}
+  .titleblock .tb-cell{border-right:none;}
+}

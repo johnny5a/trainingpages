@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teamcenter / AWC — Free Videos & Posts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/catalog.css">
+</head>
+<body>
+
+<nav class="topnav"><div class="topnav-inner" id="siteNav"></div></nav>
+
+<div class="page-header">
+  <h1>Teamcenter / AWC — Free Videos &amp; Posts</h1>
+  <p>PLM data management and Active Workspace — items, revisions, workflow, and NX/Teamcenter integration. Individual free videos (click to play) and blog posts/lessons from Siemens, Saratech, PROLIM, and others. Compiled July 2026.</p>
+</div>
+
+<div class="utility-bar" id="notesToolbar"></div>
+
+<div id="loadError">
+  Couldn't load <code>assets/catalog-data.js</code>. Make sure the <code>assets</code> folder is saved alongside this HTML file, then reopen this page.
+</div>
+
+<div class="controls">
+  <input class="search" id="searchBox" type="text" placeholder="Search by title, creator, or keyword...">
+</div>
+
+<div class="filter-bar">
+  <div class="filter-field">
+    <label for="sortSelect">Sort by</label>
+    <select id="sortSelect">
+      <option value="newest">Date: Newest first</option>
+      <option value="oldest">Date: Oldest first</option>
+      <option value="title">Title: A–Z</option>
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="kindSelect">Type</label>
+    <select id="kindSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="versionSelect">Software Version</label>
+    <select id="versionSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="topicSelect">Topic / Area</label>
+    <select id="topicSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="creatorSelect">Creator / Source</label>
+    <select id="creatorSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="videoViewToggle">View</label>
+    <div class="segmented" id="videoViewToggle">
+      <button type="button" class="seg-btn" data-view="grid">Grid</button>
+      <button type="button" class="seg-btn" data-view="list">List</button>
+    </div>
+  </div>
+  <div class="filter-field">
+    <label for="videoSizeToggle">Card Size</label>
+    <div class="segmented" id="videoSizeToggle">
+      <button type="button" class="seg-btn" data-size="small">S</button>
+      <button type="button" class="seg-btn" data-size="medium">M</button>
+      <button type="button" class="seg-btn" data-size="large">L</button>
+    </div>
+  </div>
+  <div class="filter-field toggle-field">
+    <label>&nbsp;</label>
+    <label class="checkbox-label"><input type="checkbox" id="showHiddenToggle"> Show hidden items</label>
+  </div>
+  <button id="clearFiltersBtn" type="button">Clear filters</button>
+</div>
+
+<div class="active-filters" id="activeFilters"></div>
+
+<div class="count-bar" id="countBar"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="emptyState" style="display:none;">No items match your filters.</div>
+
+<div class="page-footer">
+  Data lives in <code>assets/catalog-data.js</code>, shared across every product page — open it in any text editor to add, edit, or remove entries; every page picks up changes on reload. Videos are embedded via YouTube's privacy-enhanced player; nothing plays until you click. Dates marked with "~" are approximate rather than confirmed; "Date unknown" means no reliable publish date could be found. Items without a date always sort to the bottom regardless of sort direction.
+</div>
+
+<div class="section-divider">
+  <h2>Courses &amp; Platforms</h2>
+  <p>Whole training portals, course platforms, blogs, YouTube channels, webinar series, and community forums for Teamcenter — as opposed to the individual videos and posts above.</p>
+</div>
+
+<div id="resLoadError" style="display:none; max-width:1200px; margin:16px auto; padding:14px 18px; border-radius:10px; background:#3a1f22; border:1px solid #6b2e33; color:#ffb4ba; font-size:0.9em;">
+  Couldn't load <code>assets/resource-data.js</code>. Make sure the <code>assets</code> folder is saved alongside this HTML file, then reopen this page.
+</div>
+
+<div class="controls">
+  <input class="search" id="resSearchBox" type="text" placeholder="Search by name, provider, or keyword...">
+</div>
+
+<div class="filter-bar">
+  <div class="filter-field">
+    <label for="resTypeSelect">Resource Type</label>
+    <select id="resTypeSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="resCostSelect">Cost</label>
+    <select id="resCostSelect"></select>
+  </div>
+  <div class="filter-field">
+    <label for="resViewToggle">View</label>
+    <div class="segmented" id="resViewToggle">
+      <button type="button" class="seg-btn" data-view="grid">Grid</button>
+      <button type="button" class="seg-btn" data-view="list">List</button>
+    </div>
+  </div>
+  <div class="filter-field">
+    <label for="resSizeToggle">Card Size</label>
+    <div class="segmented" id="resSizeToggle">
+      <button type="button" class="seg-btn" data-size="small">S</button>
+      <button type="button" class="seg-btn" data-size="medium">M</button>
+      <button type="button" class="seg-btn" data-size="large">L</button>
+    </div>
+  </div>
+  <div class="filter-field toggle-field">
+    <label>&nbsp;</label>
+    <label class="checkbox-label"><input type="checkbox" id="resShowHiddenToggle"> Show hidden items</label>
+  </div>
+  <button id="resClearFiltersBtn" type="button">Clear filters</button>
+</div>
+
+<div class="active-filters" id="resActiveFilters"></div>
+
+<div class="count-bar" id="resCountBar"></div>
+<div class="grid" id="resGrid"></div>
+<div class="empty" id="resEmptyState" style="display:none;">No resources match your filters.</div>
+
+<div class="page-footer">
+  Structured-resource data lives in <code>assets/resource-data.js</code>. Always confirm current pricing/access directly on each provider's site.
+</div>
+
+<script src="assets/site-nav.js"></script>
+<script src="assets/notes-store.js"></script>
+<script>renderNotesToolbar("notesToolbar");</script>
+<script src="assets/catalog-data.js"></script>
+<script>window.PAGE_CONFIG = { productFilter: ["Teamcenter"] };</script>
+<script src="assets/catalog.js"></script>
+<script src="assets/resource-data.js"></script>
+<script>window.RESOURCE_CONFIG = { productFilter: ["Teamcenter"] };</script>
+<script src="assets/resource-catalog.js"></script>
+
+</body>
+</html>
